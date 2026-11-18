@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+python -m venv .figma/make/.venv
+.figma/make/.venv/bin/python -m pip install \
+  "Django==5.1.3" \
+  "djangorestframework==3.15.2" \
+  "djangorestframework-simplejwt==5.3.1" \
+  "django-cors-headers==4.6.0" \
+  "psycopg[binary]==3.2.3" \
+  "Pillow==11.0.0"
+
+export DJANGO_SETTINGS_MODULE=preview_settings
+export PYTHONPATH=".figma/make${PYTHONPATH:+:$PYTHONPATH}"
+exec .figma/make/.venv/bin/python manage.py migrate --noinput

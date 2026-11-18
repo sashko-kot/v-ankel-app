@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export DJANGO_SETTINGS_MODULE=preview_settings
+export PYTHONPATH=".figma/make${PYTHONPATH:+:$PYTHONPATH}"
+exec .figma/make/.venv/bin/python manage.py runserver "0.0.0.0:${PORT}"
