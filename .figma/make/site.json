@@ -1,0 +1,10 @@
+{
+  "description": "A project setup tool that bootstraps imported projects and verifies deployment and preview readiness, helping teams prepare reliable initial releases.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
