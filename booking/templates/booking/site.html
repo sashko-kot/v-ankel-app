@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d0d0d">
+  <title>V.YANKEL — Креативные окрашивания и стрижки</title>
+  <link rel="stylesheet" href="{% static 'booking/site.css' %}">
+  <script src="{% static 'booking/site.js' %}" defer></script>
+</head>
+<body>
+<header><a class="logo" href="#home">V.YANKEL<small>HAIR ARTIST</small></a><nav aria-label="Основная навигация"><a href="#home">Главная</a><a href="#services">Услуги и прайс</a><a href="#about">Обо мне</a></nav><a class="button outline compact" href="#booking">Записаться <span>↗</span></a></header>
+<main>
+<div data-page="home">
+  <section class="hero">
+    <div class="ornament" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="ornament right" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="hero-content"><span class="eyebrow">Независимый hair artist</span><div class="divider">✦</div><h1>Креативные окрашивания<br><em>&</em> стрижки</h1><p>Не подстраиваться. Не прятаться. Быть собой.<br>Ваш характер — мой главный референс.</p><a class="button outline" href="#services">Выбрать услугу <span>↗</span></a></div>
+    <div class="hero-bottom"><span>Индивидуальный подход. Никаких шаблонов.</span><a href="#about">Знакомство ↓</a><span>COLOR · CUT · SELF-EXPRESSION</span></div>
+  </section>
+  <div class="ribbon"><span>ЦВЕТ — ЭТО ХАРАКТЕР</span><b>✦</b><span>ФОРМА — ЭТО СВОБОДА</span><b>✦</b><span>ТВОЙ ОБРАЗ — ТВОИ ПРАВИЛА</span></div>
+  <section class="wrap about" id="about-section"><div><span class="eyebrow">Знакомство</span><h2>Не менять себя.<br>Проявлять.</h2><p>Я — V.YANKEL. Создаю креативные окрашивания и стрижки для тех, кто хочет быть собой. Без шаблонов и лишних компромиссов.</p><p>Сначала мы поговорим. О вашем ритме, привычках и том, что вам нравится. А потом найдём цвет и форму, которые расскажут вашу историю.</p><a class="text-link" href="#booking">Давайте познакомимся ↗</a></div><figure class="portrait"><img src="{% static 'booking/images/atelier.jpg' %}" alt="Атмосфера парикмахерского ателье" loading="lazy"><figcaption>ИНДИВИДУАЛЬНО. ВСЕГДА. <span>01 / ATELIER</span></figcaption></figure></section>
+  <section class="wrap works-section"><div class="section-heading"><div><span class="eyebrow">Индивидуальность в деталях</span><h2 id="portfolio-heading">Настроение студии</h2></div><a class="text-link" href="#booking">Хочу свой образ ↗</a></div><div class="works" id="portfolio"><figure><img src="{% static 'booking/images/texture.jpg' %}" alt="Живая текстура волос — фотография для вдохновения" loading="lazy"><figcaption>Живая текстура <span>01 / INSPIRATION</span></figcaption></figure><figure><img src="{% static 'booking/images/form.jpg' %}" alt="Естественная форма — фотография для вдохновения" loading="lazy"><figcaption>Естественная форма <span>02 / INSPIRATION</span></figcaption></figure><figure><img src="{% static 'booking/images/atelier.jpg' %}" alt="Ателье — фотография для вдохновения" loading="lazy"><figcaption>Внимание к деталям <span>03 / INSPIRATION</span></figcaption></figure></div><p class="note" id="portfolio-note">Фотографии для вдохновения, не работы мастера. Портфолио скоро появится.</p></section>
+  <section class="cta"><div class="divider">✦</div><h2>Готовы к новому образу?</h2><p>Оставьте заявку — обсудим ваши пожелания<br>и найдём образ, в котором вы узнаете себя.</p><a class="button" href="#booking">Записаться <span>↗</span></a></section>
+</div>
+<section data-page="services" hidden class="wrap page">
+  <span class="eyebrow">То, что я делаю</span><h1>Услуги и прайс</h1><p class="intro">Стрижки, креативные окрашивания и укладки. Для окрашивания и дизайна — предварительная консультация: обсудим ваши идеи и найдём точный оттенок.</p><div id="catalog-status" class="hint" role="status">Загружаем актуальный каталог…</div><div id="catalog" class="price-grid"></div><div class="consultation"><h2>Сначала — консультация</h2><p>Каждая история индивидуальна. Точная стоимость зависит от исходной базы, длины волос и желаемого результата.</p><a class="button" href="#booking">Обсудить новый образ ↗</a></div>
+</section>
+<section data-page="booking" hidden class="wrap page">
+  <span class="eyebrow">Начало вашей истории</span><h1>Запись на приём</h1><p class="intro">Выберите услугу и удобное время. Расскажите немного о себе — всё остальное обсудим лично.</p>
+  <div class="booking-layout"><form id="booking-form"><fieldset><legend><small>01 / ВЫБОР УСЛУГИ</small>С чего начнём?</legend><div id="service-options" class="service-options"><p>Загружаем услуги…</p></div></fieldset><fieldset><legend><small>02 / УДОБНОЕ ВРЕМЯ</small>Найдём ваше окошко</legend><div id="slots" aria-live="polite"></div></fieldset><fieldset><legend><small>03 / ЗНАКОМСТВО</small>Ваши данные и связь</legend><label>Как к вам обращаться? *<input name="guest_name" placeholder="Ваше имя" autocomplete="given-name" minlength="2" maxlength="100" required></label><label>Телефон или Telegram *<input name="guest_phone" placeholder="+7 (999) 123-45-67 или @username" maxlength="50" autocomplete="tel" required><small>Свяжусь с вами лично, чтобы подтвердить запись.</small></label><label>История волос и ваши пожелания<textarea name="guest_comment" maxlength="5000" placeholder="Какой образ хотите? Расскажите о длине волос и прошлых окрашиваниях."></textarea><small>Фотографии и референсы сможем обсудить в переписке.</small></label></fieldset><label class="consent"><input type="checkbox" required>Согласен(-на) на обработку указанных данных для оформления записи. *</label><div id="form-error" role="alert" hidden></div><button class="button" id="submit" disabled>Отправить заявку ↗</button><p class="note">Без предоплаты. Сначала познакомимся и обсудим детали.</p></form><aside class="summary" id="summary"></aside></div>
+</section>
+<section data-page="success" hidden class="wrap page success"><div class="success-icon">✓</div><h1>Заявка принята</h1><p>Спасибо за доверие. Скоро я свяжусь с вами, чтобы обсудить ваш новый образ.</p><div class="hint">Это ещё не подтверждённая запись. Мы согласуем детали, стоимость и время визита лично.</div><div id="receipt"></div><div class="actions"><a class="button" href="#home">На главную ↗</a><a class="button outline" href="#services">Услуги и прайс</a></div></section>
+</main>
+<footer><div><a class="logo" href="#home">V.YANKEL</a><p>Не просто волосы.<br>Способ быть собой.</p></div><div><span class="eyebrow">Навигация</span><a href="#home">Главная</a><a href="#services">Услуги и прайс</a><a href="#about">Обо мне</a><a href="#booking">Запись на приём</a></div><div><span class="eyebrow">На связи</span><p>Выберите удобный способ связи<br>при оформлении заявки.<br>Я свяжусь с вами лично.</p><a href="/admin/">Вход для администратора ↗</a></div><div class="footer-bottom"><span>© {% now "Y" %} V.YANKEL</span><span>Цвет. Форма. Ты.</span><a href="#home">Наверх ↑</a></div></footer>
+</body></html>
