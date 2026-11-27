@@ -1,7 +1,8 @@
 import re
 from django.db import transaction
 from rest_framework import serializers
-from .models import Service, TimeSlot, GuestApplication, PortfolioItem
+from .models import Service, TimeSlot, GuestApplication, GuestApplicationImage, PortfolioItem
+from .validators import MAX_REFERENCE_IMAGES, validate_uploaded_image
 
 
 class ServiceSerializer(serializers.ModelSerializer):
@@ -27,11 +28,20 @@ class TimeSlotSerializer(serializers.ModelSerializer):
 
 class GuestApplicationCreateSerializer(serializers.ModelSerializer):
     """Сериализатор для публичной формы записи гостя (POST /api/applications/)"""
+    reference_images = serializers.ListField(
+        child=serializers.ImageField(validators=[validate_uploaded_image]),
+        required=False,
+        max_length=MAX_REFERENCE_IMAGES,
+        allow_empty=True,
+        write_only=True,
+    )
+
     class Meta:
         model = GuestApplication
         fields = [
             'id', 'service', 'slot',
             'guest_name', 'guest_phone', 'guest_comment',
+            'reference_images',
             'status', 'created_at'
         ]
         read_only_fields = ['id', 'status', 'created_at']
@@ -61,6 +71,7 @@ class GuestApplicationCreateSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
+        reference_images = validated_data.pop('reference_images', [])
         with transaction.atomic():
             slot = TimeSlot.objects.select_for_update().get(pk=validated_data['slot'].pk)
             if not slot.is_available:
@@ -70,6 +81,8 @@ class GuestApplicationCreateSerializer(serializers.ModelSerializer):
             slot.save(update_fields=['is_available'])
 
             application = GuestApplication.objects.create(**validated_data)
+            for image in reference_images:
+                GuestApplicationImage.objects.create(application=application, image=image)
             return application
 
 

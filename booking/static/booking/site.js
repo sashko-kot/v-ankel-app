@@ -6,6 +6,11 @@
   const dateLabel = value => new Date(value + "T12:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", weekday: "short" });
   const list = data => Array.isArray(data) ? data : data.results || [];
   let services = [], slots = [], selected = null, request = null, receipt = null;
+  const referenceImageInput = $('[name="reference_images"]');
+  const referenceImageError = $("#reference-image-error");
+  const referenceImagePreview = $("#reference-image-preview");
+  const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+  let referenceImageErrorMessage = "", referenceImageUrls = [];
   const examples = [
     ["Окрашивание / тонирование", "Глубокий цвет и мягкие переходы. Оттенок, который отражает вас.", [["Short", "9 000–12 000 ₽"], ["Medium", "12 000–14 000 ₽"], ["Long", "13 000–15 000 ₽"]]],
     ["Обесцвечивание + окрашивание", "Выход в светлый и чистый цвет. Работа с вашей индивидуальной базой.", [["Short", "13 000–16 000 ₽"], ["Medium", "16 000–22 000 ₽"], ["Long", "19 000–27 000 ₽"]]],
@@ -24,6 +29,29 @@
       throw error;
     }
     return data;
+  }
+  function renderReferenceImages() {
+    referenceImageUrls.forEach(url => URL.revokeObjectURL(url));
+    referenceImageUrls = [];
+    const files = Array.from(referenceImageInput.files);
+    referenceImageErrorMessage = "";
+    if (files.length > 5) {
+      referenceImageErrorMessage = "Можно прикрепить не больше 5 фотографий.";
+    } else if (files.some(file => !allowedImageTypes.has(file.type))) {
+      referenceImageErrorMessage = "Поддерживаются только JPG, PNG и WebP.";
+    } else if (files.some(file => file.size > 10 * 1024 * 1024)) {
+      referenceImageErrorMessage = "Размер каждой фотографии не должен превышать 10 МБ.";
+    }
+
+    referenceImagePreview.innerHTML = files.map(file => {
+      const url = URL.createObjectURL(file);
+      referenceImageUrls.push(url);
+      return `<figure><img src="${url}" alt=""><figcaption>${escape(file.name)}<small>${(file.size / 1048576).toFixed(1)} МБ</small></figcaption></figure>`;
+    }).join("");
+    referenceImageInput.setCustomValidity(referenceImageErrorMessage);
+    referenceImageError.textContent = referenceImageErrorMessage;
+    referenceImageError.hidden = !referenceImageErrorMessage;
+    $("#submit").disabled = Boolean(referenceImageErrorMessage) || !$("#time-select");
   }
   function route() {
     const page = location.hash.slice(1).split("?")[0] || "home";
@@ -92,7 +120,7 @@
       $("#date-select").onchange = updateTimes;
       $("#time-select").onchange = updateSummary;
       updateTimes();
-      $("#submit").disabled = false;
+      $("#submit").disabled = Boolean(referenceImageErrorMessage);
     } catch (error) {
       if (error.name === "AbortError") return;
       $("#slots").innerHTML = `<div class="status">Не удалось загрузить расписание.<br><button type="button" class="button outline compact" id="retry-slots">Попробовать ещё</button></div>`;
@@ -128,10 +156,19 @@
     $("#submit").textContent = "Отправляем…";
     $("#form-error").hidden = true;
     try {
-      const payload = { service: service.id, slot: slot.id, guest_name: data.get("guest_name").trim(), guest_phone: data.get("guest_phone").trim(), guest_comment: data.get("guest_comment").trim() };
-      receipt = await api("/api/applications/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const payload = new FormData();
+      payload.set("service", service.id);
+      payload.set("slot", slot.id);
+      payload.set("guest_name", data.get("guest_name").trim());
+      payload.set("guest_phone", data.get("guest_phone").trim());
+      payload.set("guest_comment", data.get("guest_comment").trim());
+      data.getAll("reference_images").forEach(file => {
+        if (file instanceof File && file.name) payload.append("reference_images", file);
+      });
+      receipt = await api("/api/applications/", { method: "POST", body: payload });
       $("#receipt").innerHTML = `<h3>${escape(service.title)}</h3><p>${escape(dateLabel(slot.date))} · ${escape(slot.start_time.slice(0, 5))}<br>Контакт: ${escape(payload.guest_phone)}<br>Заявка № ${escape(receipt.id)}</p>`;
       form.reset();
+      renderReferenceImages();
       location.hash = "success";
       await loadServices();
     } catch (error) {
@@ -141,9 +178,10 @@
       if (error.fields?.slot) await selectService(service.id);
     } finally {
       $("#submit").textContent = "Отправить заявку ↗";
-      $("#submit").disabled = !$("#time-select");
+      $("#submit").disabled = !$("#time-select") || Boolean(referenceImageErrorMessage);
     }
   });
+  referenceImageInput.addEventListener("change", renderReferenceImages);
   window.addEventListener("hashchange", route);
   route();
   loadServices();

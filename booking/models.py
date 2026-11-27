@@ -1,6 +1,9 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
+from .storage import PrivateMediaStorage
+from .validators import validate_uploaded_image
+
 
 class AdminUser(AbstractUser):
     """Сущность Admin_User (Администратор)"""
@@ -107,6 +110,30 @@ class GuestApplication(models.Model):
         return f'Заявка #{self.id} — {self.guest_name} ({self.get_status_display()})'
 
 
+class GuestApplicationImage(models.Model):
+    application = models.ForeignKey(
+        GuestApplication,
+        on_delete=models.CASCADE,
+        related_name='reference_images',
+        verbose_name='Заявка',
+    )
+    image = models.ImageField(
+        'Фото-референс',
+        upload_to='references/',
+        storage=PrivateMediaStorage(),
+        validators=[validate_uploaded_image],
+    )
+    uploaded_at = models.DateTimeField('Дата загрузки', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Фото к заявке'
+        verbose_name_plural = 'Фото к заявкам'
+        ordering = ['uploaded_at']
+
+    def __str__(self):
+        return f'Фото к заявке #{self.application_id}'
+
+
 class PortfolioItem(models.Model):
     """Сущность Portfolio_Item (Элемент портфолио)"""
     admin = models.ForeignKey(
@@ -117,7 +144,14 @@ class PortfolioItem(models.Model):
         verbose_name='Добавил администратор'
     )
     title = models.CharField('Название работы', max_length=150)
-    image = models.ImageField('Фотография работы', upload_to='portfolio/', blank=True, null=True)
+    image = models.ImageField(
+        'Фотография работы',
+        upload_to='portfolio/',
+        blank=True,
+        null=True,
+        validators=[validate_uploaded_image],
+        help_text='JPG, PNG или WebP, до 10 МБ.',
+    )
     image_url = models.URLField('Внешняя ссылка на фото (опционально)', blank=True)
     description = models.TextField('Описание работы', blank=True)
     uploaded_at = models.DateTimeField('Дата загрузки', auto_now_add=True)

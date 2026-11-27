@@ -11,7 +11,15 @@ logs/
 *.log
 .claude-replay.*
 .tmp-*
-/.figma/design-context/
+db.sqlite3
+media/
+private_media/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
 
 # Platform-managed agentplat state, not project source. In the
 # client-initiated single-repo workspace layout (make's `Path: "."` spec) the

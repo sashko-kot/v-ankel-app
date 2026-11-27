@@ -1,0 +1,80 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="studio-dashboard">
+  <section class="studio-welcome">
+    <div>
+      <span class="studio-kicker">V.YANKEL / STUDIO</span>
+      <h1>Панель студии</h1>
+      <p>Главное о записях, расписании и работах — в одном месте.</p>
+    </div>
+    <a class="studio-public-link" href="/">Открыть сайт <span aria-hidden="true">↗</span></a>
+  </section>
+
+  <section class="studio-stat-grid" aria-label="Сводка студии">
+    <a class="studio-stat studio-stat-highlight" href="{% url 'admin:booking_guestapplication_changelist' %}?status__exact=NEW">
+      <span>Новые заявки</span>
+      <strong>{{ studio_dashboard.new_applications }}</strong>
+      <small>Проверить обращения <span aria-hidden="true">→</span></small>
+    </a>
+    <a class="studio-stat" href="{% url 'admin:booking_timeslot_changelist' %}">
+      <span>Свободные окна</span>
+      <strong>{{ studio_dashboard.available_slots }}</strong>
+      <small>Посмотреть расписание <span aria-hidden="true">→</span></small>
+    </a>
+    <a class="studio-stat" href="{% url 'admin:booking_service_changelist' %}">
+      <span>Услуги</span>
+      <strong>{{ studio_dashboard.services }}</strong>
+      <small>Управлять прайсом <span aria-hidden="true">→</span></small>
+    </a>
+    <a class="studio-stat" href="{% url 'admin:booking_portfolioitem_changelist' %}">
+      <span>Работы в портфолио</span>
+      <strong>{{ studio_dashboard.portfolio_items }}</strong>
+      <small>Посмотреть галерею <span aria-hidden="true">→</span></small>
+    </a>
+  </section>
+
+  <section class="studio-workspace">
+    <div class="studio-section-heading">
+      <div>
+        <span class="studio-kicker">БЫСТРЫЕ ДЕЙСТВИЯ</span>
+        <h2>С чего начнём?</h2>
+      </div>
+      <p>Добавляйте услуги, планируйте время и показывайте новые работы.</p>
+    </div>
+    <div class="studio-action-grid">
+      <a class="studio-action" href="{% url 'admin:booking_guestapplication_changelist' %}">
+        <span class="studio-action-number">01</span>
+        <strong>Заявки клиентов</strong>
+        <span>Контакты, пожелания и приватные фото-референсы</span>
+        <b aria-hidden="true">↗</b>
+      </a>
+      <a class="studio-action" href="{% url 'admin:booking_service_add' %}">
+        <span class="studio-action-number">02</span>
+        <strong>Добавить услугу</strong>
+        <span>Название, описание, цена и свободные окна</span>
+        <b aria-hidden="true">↗</b>
+      </a>
+      <a class="studio-action" href="{% url 'admin:booking_timeslot_add' %}">
+        <span class="studio-action-number">03</span>
+        <strong>Запланировать время</strong>
+        <span>Создайте доступный слот для выбранной услуги</span>
+        <b aria-hidden="true">↗</b>
+      </a>
+      <a class="studio-action" href="{% url 'admin:booking_portfolioitem_add' %}">
+        <span class="studio-action-number">04</span>
+        <strong>Добавить работу</strong>
+        <span>Загрузите фото в публичное портфолио</span>
+        <b aria-hidden="true">↗</b>
+      </a>
+    </div>
+  </section>
+
+  <p class="studio-private-note">
+    Фото к заявкам доступны только администраторам. В портфолио публикуются только работы, которые вы добавили отдельно.
+  </p>
+</div>
+{% endblock %}

@@ -1,7 +1,11 @@
+import mimetypes
+from django.core.exceptions import PermissionDenied
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from .models import Service, TimeSlot, GuestApplication, PortfolioItem
+from .models import Service, TimeSlot, GuestApplication, GuestApplicationImage, PortfolioItem
 from .serializers import (
     ServiceSerializer,
     TimeSlotSerializer,
@@ -114,3 +118,18 @@ class PortfolioItemViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(admin=self.request.user)
+
+
+def private_application_image(request, image_id):
+    if not request.user.is_staff:
+        raise PermissionDenied
+
+    photo = get_object_or_404(GuestApplicationImage, pk=image_id)
+    if not photo.image.storage.exists(photo.image.name):
+        raise Http404
+
+    content_type = mimetypes.guess_type(photo.image.name)[0] or 'application/octet-stream'
+    response = FileResponse(photo.image.open('rb'), content_type=content_type)
+    response['Cache-Control'] = 'private, no-store'
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response

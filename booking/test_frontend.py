@@ -9,10 +9,15 @@ class PublicFrontendTests(SimpleTestCase):
         self.assertTemplateUsed(response, "booking/site.html")
         self.assertContains(response, "Креативные окрашивания")
         self.assertContains(response, 'data-page="booking"')
+        self.assertContains(response, 'name="reference_images"')
+        self.assertContains(response, "Фото увидит только мастер")
+        self.assertContains(response, "Можно прикрепить фото-референсы ниже")
         self.assertContains(response, "/static/booking/site.js")
 
     def test_frontend_assets_exist(self):
         for name in (
+            "favicon.svg",
+            "admin.css",
             "site.js",
             "site.css",
             "images/atelier.jpg",

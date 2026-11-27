@@ -1,7 +1,15 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.urls import reverse
 from django.utils.html import format_html
-from .models import AdminUser, Service, TimeSlot, GuestApplication, PortfolioItem
+from .models import (
+    AdminUser,
+    GuestApplication,
+    GuestApplicationImage,
+    PortfolioItem,
+    Service,
+    TimeSlot,
+)
 
 admin.site.site_header = 'V.YANKEL — Панель управления студией'
 admin.site.site_title = 'V.YANKEL Admin'
@@ -17,6 +25,27 @@ class TimeSlotInline(admin.TabularInline):
     model = TimeSlot
     extra = 2
     fields = ('date', 'start_time', 'end_time', 'is_available')
+
+
+class GuestApplicationImageInline(admin.TabularInline):
+    model = GuestApplicationImage
+    extra = 0
+    max_num = 5
+    fields = ('preview', 'image', 'uploaded_at')
+    readonly_fields = ('preview', 'uploaded_at')
+
+    @admin.display(description='Предпросмотр')
+    def preview(self, obj):
+        if not obj.pk:
+            return 'Сохраните фото, чтобы открыть его.'
+        url = reverse('private-application-image', args=[obj.pk])
+        return format_html(
+            '<a href="{}" target="_blank" rel="noopener"><img src="{}" '
+            'alt="Фото клиента" style="width: 96px; height: 72px; object-fit: cover; '
+            'border-radius: 8px;"></a>',
+            url,
+            url,
+        )
 
 
 @admin.register(Service)
@@ -47,6 +76,7 @@ class GuestApplicationAdmin(admin.ModelAdmin):
         'guest_phone',
         'service',
         'slot_info',
+        'reference_image_count',
         'base_price_display',
         'final_price',
         'status',
@@ -66,6 +96,11 @@ class GuestApplicationAdmin(admin.ModelAdmin):
             'fields': ('status', 'final_price', 'admin_note'),
         }),
     )
+    inlines = [GuestApplicationImageInline]
+
+    @admin.display(description='Фото')
+    def reference_image_count(self, obj):
+        return obj.reference_images.count()
 
     @admin.display(description='Дата и время')
     def slot_info(self, obj):
